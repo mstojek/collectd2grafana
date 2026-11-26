@@ -1,0 +1,9 @@
+# Dane runtime Dockera
+influxdb/data/
+grafana/data/
+backup/
+
+# Python / Jupyter
+.venv/
+__pycache__/
+.ipynb_checkpoints/
