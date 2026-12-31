@@ -68,11 +68,47 @@ Grafana (auto-provisioned Flux datasource + 6 ready-to-use dashboards)
 git clone <your-repo-url> collectd2grafana
 cd collectd2grafana
 cp .env.example .env
+nano .env
 ```
 
-Edit `.env` and replace all `changeme-*` values (`INFLUXDB_PASSWORD`, `INFLUXDB_ADMIN_TOKEN`, `GRAFANA_ADMIN_PASSWORD`), and adjust host ports if needed.
+At minimum, replace the **3 secret placeholders** marked `changeme-*`. All other values have sensible defaults and only need to be edited if you want custom usernames, ports, or anonymous viewing.
 
-> **Important:** `.env` is ignored by Git — never commit real credentials.
+#### Required settings (change before first start)
+
+| Variable | Example / Default | What it does |
+| --- | --- | --- |
+| `INFLUXDB_PASSWORD` | `changeme-influxdb-password` | Password for the InfluxDB 2 admin account (`INFLUXDB_USERNAME`). **Must be at least 8 characters** (enforced by InfluxDB 2). |
+| `INFLUXDB_ADMIN_TOKEN` | `changeme-super-secret-admin-token` | API token used internally by Telegraf, Grafana, the initialization template, and the backup/restore scripts. Generate a strong random token, e.g. with `openssl rand -hex 32`. |
+| `GRAFANA_ADMIN_PASSWORD` | `changeme-grafana-password` | Password for logging into the Grafana web UI (`GRAFANA_ADMIN_USER`). |
+
+#### Optional settings (safe to keep as defaults)
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `INFLUXDB_USERNAME` | `admin` | Username for the InfluxDB 2 web UI and CLI. |
+| `INFLUXDB_ORG` | `collectd` | InfluxDB 2 organization name. Automatically shared with Telegraf, Grafana, and the helper scripts. |
+| `INFLUXDB_BUCKET` | `default` | Initial bucket required by InfluxDB 2 during first-time setup. **Do not rename this to `collectd/autogen`** — all `collectd/*` buckets (`autogen`, `day`, `week`, `month`, `year`, `tenyear`, `hundyear`, `forever`) are created automatically by `template.yml`. |
+| `INFLUXDB_RETENTION` | `1w` | Retention period of the initial `INFLUXDB_BUCKET` only (does **not** affect the `collectd/*` buckets, whose retentions are defined in `template.yml`). |
+| `GRAFANA_ADMIN_USER` | `admin` | Username for logging into Grafana. |
+| `GRAFANA_ANONYMOUS_ENABLED` | `false` | Set to `true` if you want anyone on your LAN to view dashboards without logging in. Keep `false` on untrusted networks. |
+| `GRAFANA_ANONYMOUS_ROLE` | `Viewer` | Permission level for anonymous users when `GRAFANA_ANONYMOUS_ENABLED=true` (`Viewer` = read-only). |
+
+#### Host ports & multi-instance settings (change only if ports are already in use)
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `GRAFANA_PORT` | `3001` | Host TCP port for the Grafana web UI (`http://<host-ip>:<GRAFANA_PORT>`). |
+| `INFLUXDB_PORT` | `8087` | Host TCP port for the InfluxDB 2 web UI and API (`http://<host-ip>:<INFLUXDB_PORT>`). |
+| `COLLECTD_PORT` | `25827` | Host **UDP** port where Telegraf listens for incoming `collectd` packets. If you change this, configure the exact same port in your `collectd` clients. |
+| `COMPOSE_PROJECT_NAME` | *(commented out)* | Optional Docker Compose project prefix. Leave commented out for a single instance; uncomment and set a unique name (e.g. `collectd-test`) when running multiple instances on the same machine. |
+
+> **Important notes:**
+> - `.env` is listed in `.gitignore` — never commit your real passwords or tokens to Git.
+> - `INFLUXDB_*` and `GRAFANA_ADMIN_*` credentials are applied **only on first initialization** (when `influxdb/data/` and the `grafana-data` volume are empty). Changing passwords in `.env` later will not overwrite an already-initialized database — change them in the InfluxDB/Grafana UI or reset the volumes if starting fresh.
+> - Quick way to generate a secure `INFLUXDB_ADMIN_TOKEN`:
+>   ```bash
+>   openssl rand -hex 32
+>   ```
 
 ### 2. Start the stack
 
