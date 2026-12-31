@@ -1,0 +1,69 @@
+services:
+  influxdb:
+    image: influxdb:2
+    container_name: influxdb
+    restart: unless-stopped
+    ports:
+      - "${INFLUXDB_PORT:-8087}:8086"
+    networks:
+      - influxdb-telegraf-net
+    volumes:
+      - ./influxdb/data:/var/lib/influxdb2
+      - ./influxdb/config:/etc/influxdb2
+      - ./influxdb/docker-entrypoint:/docker-entrypoint-initdb.d:ro
+      - ./backup:/backup_in_container
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUXDB_USERNAME:-admin}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUXDB_PASSWORD:-changeme-influxdb-password}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUXDB_ORG:-collectd}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUXDB_BUCKET:-default}
+      - DOCKER_INFLUXDB_INIT_RETENTION=${INFLUXDB_RETENTION:-1w}
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_ADMIN_TOKEN:-changeme-super-secret-admin-token}
+    post_start:
+      - command: /bin/bash /docker-entrypoint-initdb.d/init-template.sh
+
+  telegraf:
+    image: telegraf
+    container_name: telegraf
+    restart: unless-stopped
+    ports:
+      - "${COLLECTD_PORT:-25827}:25826/udp"
+    networks:
+      - influxdb-telegraf-net
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.d/telegraf.conf:ro
+      - ./telegraf/types.db:/usr/share/collectd/types.db:ro
+    environment:
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUXDB_ORG:-collectd}
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_ADMIN_TOKEN:-changeme-super-secret-admin-token}
+    depends_on:
+      - influxdb
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    networks:
+      - influxdb-telegraf-net
+    volumes:
+      - ./grafana/data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=${GRAFANA_ANONYMOUS_ENABLED:-false}
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=${GRAFANA_ANONYMOUS_ROLE:-Viewer}
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-changeme-grafana-password}
+      - INFLUXDB_ORG=${INFLUXDB_ORG:-collectd}
+      - INFLUXDB_BUCKET=${INFLUXDB_BUCKET:-default}
+      - INFLUXDB_ADMIN_TOKEN=${INFLUXDB_ADMIN_TOKEN:-changeme-super-secret-admin-token}
+    depends_on:
+      - influxdb
+
+networks:
+  influxdb-telegraf-net:
+    driver: bridge

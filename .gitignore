@@ -1,9 +1,30 @@
-# Dane runtime Dockera
+# Local secrets and compose overrides
+.env
+docker-compose.override.yml
+
+# Docker runtime data and backups
 influxdb/data/
+influxdb/config/influx-configs
 grafana/data/
 backup/
+
+# Local private/dev tooling (kept out of public GitHub repository)
+.devcontainer/
+analysis/
+AGENTS.md
+
+# Keep only the clean public scripts in scripts/; ignore local/legacy helper scripts
+scripts/*
+!scripts/backup_influxdb.sh
+!scripts/restore_influxdb.sh
+!scripts/list_and_delete_anomalies/
+scripts/list_and_delete_anomalies/*
+!scripts/list_and_delete_anomalies/list_anomalies.py
+!scripts/list_and_delete_anomalies/config.py
+!scripts/list_and_delete_anomalies/requirements.txt
 
 # Python / Jupyter
 .venv/
 __pycache__/
+*.pyc
 .ipynb_checkpoints/
