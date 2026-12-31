@@ -227,10 +227,11 @@ echo "Manifest file: $(basename "${MANIFEST_FILE}")"
 extract_manifest_buckets() {
   local manifest="$1"
   if command -v jq >/dev/null 2>&1; then
-    jq -r '.files[]?.bucketName // empty' "${manifest}" | sort -u
+    jq -r '(.buckets // .files)[]?.bucketName // empty | select(startswith("_") | not)' "${manifest}" | sort -u
   else
     grep -oE '"bucketName"[[:space:]]*:[[:space:]]*"[^"]+"' "${manifest}" \
       | sed -E 's/.*"bucketName"[[:space:]]*:[[:space:]]*"([^"]+)"/\1/' \
+      | grep -v '^_' \
       | sort -u
   fi
 }
@@ -341,7 +342,7 @@ fi
 # Detect source org name in manifest so cross-org restores work smoothly
 SOURCE_ORG=""
 if command -v jq >/dev/null 2>&1; then
-  SOURCE_ORG="$(jq -r '[.files[]?.organizationName // empty] | unique | .[0] // empty' "${MANIFEST_FILE}")"
+  SOURCE_ORG="$(jq -r '[(.buckets // .files)[]?.organizationName // empty] | unique | .[0] // empty' "${MANIFEST_FILE}")"
 fi
 
 RESTORE_ARGS=(
