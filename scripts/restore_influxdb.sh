@@ -236,12 +236,28 @@ extract_manifest_buckets() {
   fi
 }
 
+# Extract organization name recorded in the manifest (works with or without jq)
+extract_manifest_org() {
+  local manifest="$1"
+  if command -v jq >/dev/null 2>&1; then
+    jq -r '[(.buckets // .files)[]?.organizationName // empty] | unique | .[0] // empty' "${manifest}"
+  else
+    grep -oE '"organizationName"[[:space:]]*:[[:space:]]*"[^"]+"' "${manifest}" \
+      | sed -E 's/.*"organizationName"[[:space:]]*:[[:space:]]*"([^"]+)"/\1/' \
+      | sort -u \
+      | head -n 1
+  fi
+}
+
 # List existing non-system buckets in InfluxDB for the target organization
 list_existing_buckets() {
-  "${DOCKER[@]}" exec "${CONTAINER_NAME}" \
-    influx bucket list --org "${INFLUXDB_ORG}" --token "${INFLUXDB_ADMIN_TOKEN}" --hide-headers 2>/dev/null \
-    | awk 'NF >= 2 && $2 !~ /^_/ { print $2 }' \
-    | sort -u
+  local raw
+  if ! raw="$("${DOCKER[@]}" exec "${CONTAINER_NAME}" \
+    influx bucket list --org "${INFLUXDB_ORG}" --token "${INFLUXDB_ADMIN_TOKEN}" --hide-headers)"; then
+    echo "ERROR: Failed to list existing buckets in org '${INFLUXDB_ORG}'. Check INFLUXDB_ORG / INFLUXDB_ADMIN_TOKEN in .env." >&2
+    return 1
+  fi
+  printf '%s\n' "${raw}" | awk 'NF >= 2 && $2 !~ /^_/ { print $2 }' | sort -u
 }
 
 if [[ "${FULL_RESTORE}" == true ]]; then
@@ -271,9 +287,19 @@ if [[ "${FULL_RESTORE}" == true ]]; then
   exit 0
 fi
 
-# Organization restore mode: detect bucket name conflicts before restoring
+# Organization restore mode: detect source org and bucket name conflicts before restoring
+SOURCE_ORG="$(extract_manifest_org "${MANIFEST_FILE}")"
 mapfile -t MANIFEST_BUCKETS < <(extract_manifest_buckets "${MANIFEST_FILE}")
-mapfile -t EXISTING_BUCKETS < <(list_existing_buckets || true)
+mapfile -t EXISTING_BUCKETS < <(list_existing_buckets)
+
+echo "Backup organization: ${SOURCE_ORG:-<unknown>} -> Target organization: ${INFLUXDB_ORG}"
+echo "Backup buckets (${#MANIFEST_BUCKETS[@]}): ${MANIFEST_BUCKETS[*]:-<none>}"
+echo "Existing buckets in '${INFLUXDB_ORG}' (${#EXISTING_BUCKETS[@]}): ${EXISTING_BUCKETS[*]:-<none>}"
+
+if [[ ${#MANIFEST_BUCKETS[@]} -eq 0 ]]; then
+  echo "ERROR: No non-system buckets found in manifest '${MANIFEST_FILE}'." >&2
+  exit 1
+fi
 
 CONFLICTS=()
 if [[ ${#MANIFEST_BUCKETS[@]} -gt 0 && ${#EXISTING_BUCKETS[@]} -gt 0 ]]; then
@@ -339,12 +365,6 @@ if [[ ${#CONFLICTS[@]} -gt 0 ]]; then
   fi
 fi
 
-# Detect source org name in manifest so cross-org restores work smoothly
-SOURCE_ORG=""
-if command -v jq >/dev/null 2>&1; then
-  SOURCE_ORG="$(jq -r '[(.buckets // .files)[]?.organizationName // empty] | unique | .[0] // empty' "${MANIFEST_FILE}")"
-fi
-
 RESTORE_ARGS=(
   exec "${CONTAINER_NAME}"
   influx restore
@@ -362,6 +382,11 @@ RESTORE_ARGS+=("${CONTAINER_BACKUP_DIR}")
 
 echo "Restoring backup into organization '${INFLUXDB_ORG}'..."
 "${DOCKER[@]}" "${RESTORE_ARGS[@]}"
+
+echo ""
+echo "Current buckets in organization '${INFLUXDB_ORG}':"
+"${DOCKER[@]}" exec "${CONTAINER_NAME}" \
+  influx bucket list --org "${INFLUXDB_ORG}" --token "${INFLUXDB_ADMIN_TOKEN}"
 
 echo ""
 echo "Restore completed successfully."
