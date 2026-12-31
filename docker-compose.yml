@@ -54,7 +54,7 @@ services:
     networks:
       - influxdb-telegraf-net
     volumes:
-      - ./grafana/data:/var/lib/grafana
+      - grafana-data:/var/lib/grafana
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
       - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
@@ -73,3 +73,6 @@ services:
 networks:
   influxdb-telegraf-net:
     driver: bridge
+
+volumes:
+  grafana-data:
