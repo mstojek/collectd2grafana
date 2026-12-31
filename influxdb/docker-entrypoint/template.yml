@@ -113,11 +113,15 @@ spec:
                 |> range(start: startTime, stop: stopTime)
                 |> filter(fn: (r) => r._field == "value")
 
+        // Gauges only (cumulative counters are stored as increase + *_rate, not raw cumulative mean/max/min)
+        gauge_data =
+            all_data
+                |> filter(fn: (r) => not isCounter(r: r))
+
         previous_counters =
             from(bucket: fromBucket)
                 |> range(start: previousStartTime, stop: startTime)
-                |> filter(fn: (r) => r._field == "value")
-                |> filter(fn: isCounter)
+                |> filter(fn: (r) => r._field == "value" and isCounter(r: r))
                 |> last()
 
         current_counters =
@@ -151,19 +155,19 @@ spec:
             else
                 raw_rates
 
-        all_data
+        gauge_data
             |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
             |> set(key: "aggregate", value: "mean")
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
-        all_data
+        gauge_data
             |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
             |> set(key: "aggregate", value: "max")
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
-        all_data
+        gauge_data
             |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "aggregate", value: "min")
             |> set(key: "rollup_interval", value: string(v: task.every))
@@ -202,63 +206,40 @@ spec:
     name: 2. collectd_downsample_week_from_day
     offset: 2m0s
     query: |-
+        import "date"
+
         fromBucket = "collectd/day"
         toBucket = "collectd/week"
 
-        isCounter = (r) =>
-            r["type"] == "if_octets" or r["type"] == "ipt_bytes" or r["type"] == "if_packets"
-                or r["type"] == "ipt_packets" or r["type"] == "disk_octets" or r["type"] == "dns_octets"
-                or r["type"] == "dns_opcode" or r["type"] == "dns_qtype" or r["type"] == "dns_rcode"
-                or r["type"] == "if_collisions" or r["type"] == "if_rx_dropped" or r["type"] == "if_tx_dropped"
+        stopTime = now()
+        startTime = date.sub(d: task.every, from: stopTime)
 
         all_data =
             from(bucket: fromBucket)
-                |> range(start: -task.every)
+                |> range(start: startTime, stop: stopTime)
                 |> filter(fn: (r) => r._field == "value")
 
-        counter_data =
-            all_data
-                |> filter(fn: isCounter)
-
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "mean")
+            |> filter(fn: (r) => r["aggregate"] == "mean" or r["aggregate"] == "mean_rate")
             |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "max")
+            |> filter(fn: (r) => r["aggregate"] == "max" or r["aggregate"] == "max_rate")
             |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "min")
+            |> filter(fn: (r) => r["aggregate"] == "min" or r["aggregate"] == "min_rate")
             |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
-        counter_data
+        all_data
             |> filter(fn: (r) => r["aggregate"] == "increase")
             |> aggregateWindow(every: task.every, fn: sum, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "mean_rate")
-            |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "max_rate")
-            |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "min_rate")
-            |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 ---
@@ -271,63 +252,40 @@ spec:
     name: 3. collectd_downsample_month_from_week
     offset: 3m0s
     query: |-
+        import "date"
+
         fromBucket = "collectd/week"
         toBucket = "collectd/month"
 
-        isCounter = (r) =>
-            r["type"] == "if_octets" or r["type"] == "ipt_bytes" or r["type"] == "if_packets"
-                or r["type"] == "ipt_packets" or r["type"] == "disk_octets" or r["type"] == "dns_octets"
-                or r["type"] == "dns_opcode" or r["type"] == "dns_qtype" or r["type"] == "dns_rcode"
-                or r["type"] == "if_collisions" or r["type"] == "if_rx_dropped" or r["type"] == "if_tx_dropped"
+        stopTime = now()
+        startTime = date.sub(d: task.every, from: stopTime)
 
         all_data =
             from(bucket: fromBucket)
-                |> range(start: -task.every)
+                |> range(start: startTime, stop: stopTime)
                 |> filter(fn: (r) => r._field == "value")
 
-        counter_data =
-            all_data
-                |> filter(fn: isCounter)
-
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "mean")
+            |> filter(fn: (r) => r["aggregate"] == "mean" or r["aggregate"] == "mean_rate")
             |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "max")
+            |> filter(fn: (r) => r["aggregate"] == "max" or r["aggregate"] == "max_rate")
             |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "min")
+            |> filter(fn: (r) => r["aggregate"] == "min" or r["aggregate"] == "min_rate")
             |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
-        counter_data
+        all_data
             |> filter(fn: (r) => r["aggregate"] == "increase")
             |> aggregateWindow(every: task.every, fn: sum, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "mean_rate")
-            |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "max_rate")
-            |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "min_rate")
-            |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 ---
@@ -340,63 +298,40 @@ spec:
     name: 4. collectd_downsample_year_from_month
     offset: 4m0s
     query: |-
+        import "date"
+
         fromBucket = "collectd/month"
         toBucket = "collectd/year"
 
-        isCounter = (r) =>
-            r["type"] == "if_octets" or r["type"] == "ipt_bytes" or r["type"] == "if_packets"
-                or r["type"] == "ipt_packets" or r["type"] == "disk_octets" or r["type"] == "dns_octets"
-                or r["type"] == "dns_opcode" or r["type"] == "dns_qtype" or r["type"] == "dns_rcode"
-                or r["type"] == "if_collisions" or r["type"] == "if_rx_dropped" or r["type"] == "if_tx_dropped"
+        stopTime = now()
+        startTime = date.sub(d: task.every, from: stopTime)
 
         all_data =
             from(bucket: fromBucket)
-                |> range(start: -task.every)
+                |> range(start: startTime, stop: stopTime)
                 |> filter(fn: (r) => r._field == "value")
 
-        counter_data =
-            all_data
-                |> filter(fn: isCounter)
-
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "mean")
+            |> filter(fn: (r) => r["aggregate"] == "mean" or r["aggregate"] == "mean_rate")
             |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "max")
+            |> filter(fn: (r) => r["aggregate"] == "max" or r["aggregate"] == "max_rate")
             |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "min")
+            |> filter(fn: (r) => r["aggregate"] == "min" or r["aggregate"] == "min_rate")
             |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
-        counter_data
+        all_data
             |> filter(fn: (r) => r["aggregate"] == "increase")
             |> aggregateWindow(every: task.every, fn: sum, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "mean_rate")
-            |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "max_rate")
-            |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "min_rate")
-            |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 ---
@@ -409,63 +344,40 @@ spec:
     name: 5. collectd_downsample_tenyear_from_year
     offset: 5m0s
     query: |-
+        import "date"
+
         fromBucket = "collectd/year"
         toBucket = "collectd/tenyear"
 
-        isCounter = (r) =>
-            r["type"] == "if_octets" or r["type"] == "ipt_bytes" or r["type"] == "if_packets"
-                or r["type"] == "ipt_packets" or r["type"] == "disk_octets" or r["type"] == "dns_octets"
-                or r["type"] == "dns_opcode" or r["type"] == "dns_qtype" or r["type"] == "dns_rcode"
-                or r["type"] == "if_collisions" or r["type"] == "if_rx_dropped" or r["type"] == "if_tx_dropped"
+        stopTime = now()
+        startTime = date.sub(d: task.every, from: stopTime)
 
         all_data =
             from(bucket: fromBucket)
-                |> range(start: -task.every)
+                |> range(start: startTime, stop: stopTime)
                 |> filter(fn: (r) => r._field == "value")
 
-        counter_data =
-            all_data
-                |> filter(fn: isCounter)
-
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "mean")
+            |> filter(fn: (r) => r["aggregate"] == "mean" or r["aggregate"] == "mean_rate")
             |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "max")
+            |> filter(fn: (r) => r["aggregate"] == "max" or r["aggregate"] == "max_rate")
             |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "min")
+            |> filter(fn: (r) => r["aggregate"] == "min" or r["aggregate"] == "min_rate")
             |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
-        counter_data
+        all_data
             |> filter(fn: (r) => r["aggregate"] == "increase")
             |> aggregateWindow(every: task.every, fn: sum, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "mean_rate")
-            |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "max_rate")
-            |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "min_rate")
-            |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 ---
@@ -478,62 +390,39 @@ spec:
     name: 6. collectd_downsample_hundyear_from_tenyear
     offset: 6m0s
     query: |-
+        import "date"
+
         fromBucket = "collectd/tenyear"
         toBucket = "collectd/hundyear"
 
-        isCounter = (r) =>
-            r["type"] == "if_octets" or r["type"] == "ipt_bytes" or r["type"] == "if_packets"
-                or r["type"] == "ipt_packets" or r["type"] == "disk_octets" or r["type"] == "dns_octets"
-                or r["type"] == "dns_opcode" or r["type"] == "dns_qtype" or r["type"] == "dns_rcode"
-                or r["type"] == "if_collisions" or r["type"] == "if_rx_dropped" or r["type"] == "if_tx_dropped"
+        stopTime = now()
+        startTime = date.sub(d: task.every, from: stopTime)
 
         all_data =
             from(bucket: fromBucket)
-                |> range(start: -task.every)
+                |> range(start: startTime, stop: stopTime)
                 |> filter(fn: (r) => r._field == "value")
 
-        counter_data =
-            all_data
-                |> filter(fn: isCounter)
-
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "mean")
+            |> filter(fn: (r) => r["aggregate"] == "mean" or r["aggregate"] == "mean_rate")
             |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "max")
+            |> filter(fn: (r) => r["aggregate"] == "max" or r["aggregate"] == "max_rate")
             |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
         all_data
-            |> filter(fn: (r) => r["aggregate"] == "min")
+            |> filter(fn: (r) => r["aggregate"] == "min" or r["aggregate"] == "min_rate")
             |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)
 
-        counter_data
+        all_data
             |> filter(fn: (r) => r["aggregate"] == "increase")
             |> aggregateWindow(every: task.every, fn: sum, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "mean_rate")
-            |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "max_rate")
-            |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
-            |> set(key: "rollup_interval", value: string(v: task.every))
-            |> to(bucket: toBucket)
-
-        counter_data
-            |> filter(fn: (r) => r["aggregate"] == "min_rate")
-            |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
             |> set(key: "rollup_interval", value: string(v: task.every))
             |> to(bucket: toBucket)

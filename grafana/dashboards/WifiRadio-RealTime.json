@@ -147,7 +147,7 @@
           "measurement": "interface_rx",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_radio_tx\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/ )\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"if_octets\")\n  // Convert cumulative bytes into bytes per second rate\n  |> derivative(unit: 1s, nonNegative: true)\n  // Convert bytes to bits\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  // Aggregate data points based on Grafana zoom level\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_tx\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"if_octets\"\n  )\n  // Convert cumulative bytes into bytes per second rate\n  |> derivative(unit: 1s, nonNegative: true)\n  // Convert bytes to bits\n// Aggregate data points based on Grafana zoom level\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))",
           "refId": "A",
           "resultFormat": "time_series",
           "select": [
@@ -192,7 +192,8 @@
         }
       ],
       "title": "Downlink (TX) client Traffic on $hostname on $wifi_if ",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -313,7 +314,7 @@
           ],
           "orderByTime": "ASC",
           "policy": "default",
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_radio_tx\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/ )\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"if_octets\")\n  |> difference(nonNegative: true, initialZero: true)\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_tx\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"if_octets\"\n  )\n  |> difference(nonNegative: true, initialZero: true)\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
           "rawQuery": true,
           "refId": "A",
           "resultFormat": "time_series",
@@ -469,7 +470,7 @@
           "measurement": "interface_rx",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_radio_rx\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/ )\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"if_octets\")\n  // Convert cumulative bytes into bytes per second rate\n  |> derivative(unit: 1s, nonNegative: true)\n  // Convert bytes to bits\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  // Aggregate data points based on Grafana zoom level\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_rx\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"if_octets\"\n  )\n  // Convert cumulative bytes into bytes per second rate\n  |> derivative(unit: 1s, nonNegative: true)\n  // Convert bytes to bits\n// Aggregate data points based on Grafana zoom level\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))",
           "refId": "A",
           "resultFormat": "time_series",
           "select": [
@@ -514,7 +515,8 @@
         }
       ],
       "title": "Uplink (RX) client Traffic on $hostname on $wifi_if ",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -635,7 +637,7 @@
           ],
           "orderByTime": "ASC",
           "policy": "default",
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_radio_rx\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/ )\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"if_octets\")\n  |> difference(nonNegative: true, initialZero: true)\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_rx\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"if_octets\"\n  )\n  |> difference(nonNegative: true, initialZero: true)\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
           "rawQuery": true,
           "refId": "A",
           "resultFormat": "time_series",
@@ -765,7 +767,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iwinfo_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"bitrate\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n  |> yield(name: \"mean\")",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"iwinfo_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"bitrate\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\"])\n  |> yield(name: \"mean\")",
           "refId": "A"
         }
       ],
@@ -874,12 +876,13 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_bitrate_tx_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"bitrate\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_bitrate_tx_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"bitrate\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A"
         }
       ],
       "title": "TX Wifi Client Data Rate on $hostname on $wifi_if",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -983,12 +986,13 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_bitrate_rx_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"bitrate\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_bitrate_rx_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"bitrate\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A"
         }
       ],
       "title": "RX Wifi Client Data Rate on $hostname on $wifi_if",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -1092,12 +1096,13 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_radio_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"signal_power\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"signal_power\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A"
         }
       ],
       "title": "RX Wifi Signal Power on $hostname on $wifi_if",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -1199,7 +1204,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_radio_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"percent\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A"
         }
       ],
@@ -1303,7 +1308,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iwinfo_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"stations\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n  |> yield(name: \"mean\")",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"iwinfo_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"stations\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\"])\n  |> yield(name: \"mean\")",
           "refId": "A"
         }
       ],
@@ -1408,7 +1413,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_radio_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"if_collisions\")\n  |> derivative(unit: 1s, nonNegative: true)\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"collectd/autogen\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"if_collisions\"\n  )\n  |> derivative(unit: 1s, nonNegative: true)\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A"
         }
       ],
@@ -1459,7 +1464,8 @@
         "query": "import \"influxdata/influxdb/schema\"\n\nschema.tagValues(\n  bucket: \"collectd/autogen\",\n  tag: \"type_instance\",\n  predicate: (r) => r[\"_measurement\"] == \"wifi_bitrate_tx_value\" or r[\"_measurement\"] == \"wifi_bitrate_rx_value\" or r[\"_measurement\"] == \"wifi_radio_value\",\n  start: v.timeRangeStart,\n  stop: v.timeRangeStop\n)\n|> filter(fn: (r) => r._value != \"busy\" and r._value != \"transmit\" and r._value != \"bss_receive\")\n|> sort()",
         "refresh": 2,
         "regex": "",
-        "type": "query"
+        "type": "query",
+        "allValue": ".*"
       },
       {
         "current": {
@@ -1481,7 +1487,8 @@
         "query": "import \"influxdata/influxdb/schema\"\n\nschema.tagValues(\n  bucket: \"collectd/autogen\",\n  tag: \"instance\",\n  predicate: (r) => r[\"_measurement\"] == \"iwinfo_value\" and r[\"host\"] =~ /^$hostname$/,\n  start: v.timeRangeStart, \n  stop: v.timeRangeStop\n)",
         "refresh": 2,
         "regex": "",
-        "type": "query"
+        "type": "query",
+        "allValue": ".*"
       },
       {
         "current": {

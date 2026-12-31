@@ -201,7 +201,7 @@
           "measurement": "memory_value",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"load_longterm\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n  |> yield(name: \"longterm\")\n\nfrom(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"load_midterm\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n  |> yield(name: \"midterm\")\n\nfrom(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"load_shortterm\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n  |> yield(name: \"shortterm\")",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"load_longterm\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_measurement\"])\n  |> yield(name: \"longterm\")\n\nfrom(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"load_midterm\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_measurement\"])\n  |> yield(name: \"midterm\")\n\nfrom(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"load_shortterm\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_measurement\"])\n  |> yield(name: \"shortterm\")",
           "rawQuery": true,
           "refId": "A",
           "resultFormat": "time_series",
@@ -466,7 +466,7 @@
           "measurement": "memory_value",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"memory_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> yield(name: \"mean\")",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"memory_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"type_instance\"])\n  |> yield(name: \"mean\")",
           "rawQuery": true,
           "refId": "A",
           "resultFormat": "time_series",
@@ -599,7 +599,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"cpu_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${cpuid}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"cpu_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${cpuid}$/\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A"
         }
       ],
@@ -758,7 +758,7 @@
           "measurement": "interface_rx",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"type\"] == \"if_octets\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${interface}$/)\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_measurement\"] == \"interface_tx\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}_rate\")\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"type\"] == \"if_octets\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"instance\"] =~ /^${interface}$/\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_measurement\"] == \"interface_tx\"\n      and r[\"aggregate\"] == \"${agg}_rate\"\n  )\n|> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_measurement\", \"instance\"])\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))",
           "refId": "A",
           "resultFormat": "time_series",
           "select": [
@@ -824,7 +824,7 @@
           "measurement": "interface_tx",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"type\"] == \"if_octets\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"_measurement\"] == \"interface_rx\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${interface}$/)\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}_rate\")\n  //|> set(key: \"_field\", value: \"Receive\")\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"type\"] == \"if_octets\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"_measurement\"] == \"interface_rx\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${interface}$/\n      and r[\"aggregate\"] == \"${agg}_rate\"\n  )\n  //|> set(key: \"_field\", value: \"Receive\")\n|> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_measurement\", \"instance\"])\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))",
           "refId": "B",
           "resultFormat": "time_series",
           "select": [
@@ -981,7 +981,7 @@
           ],
           "orderByTime": "ASC",
           "policy": "default",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"interface_tx\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${interface:regex}$/)\n  |> filter(fn: (r) => r[\"aggregate\"] == \"increase\")\n  |> filter(fn: (r) => r[\"type\"] == \"if_octets\")\n  |> sum()\n  |> keep(columns: [\"instance\", \"_value\"])\n  |> group()\n  \n  |> yield(name: \"sum\")",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"interface_tx\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${interface:regex}$/\n      and r[\"aggregate\"] == \"increase\"\n      and r[\"type\"] == \"if_octets\"\n  )\n  |> sum()\n  |> keep(columns: [\"instance\", \"_value\"])\n  |> group()\n  \n  |> yield(name: \"sum\")",
           "rawQuery": true,
           "refId": "A",
           "resultFormat": "time_series",
@@ -1122,7 +1122,7 @@
           ],
           "orderByTime": "ASC",
           "policy": "default",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"interface_rx\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${interface:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"if_octets\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"increase\")\n  |> sum()\n  |> keep(columns: [\"instance\", \"_value\"])\n  |> group()\n  |> yield(name: \"sum\")",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"interface_rx\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${interface:regex}$/\n      and r[\"type\"] == \"if_octets\"\n      and r[\"aggregate\"] == \"increase\"\n  )\n  |> sum()\n  |> keep(columns: [\"instance\", \"_value\"])\n  |> group()\n  |> yield(name: \"sum\")",
           "rawQuery": true,
           "refId": "A",
           "resultFormat": "time_series",
@@ -1231,924 +1231,6 @@
         "x": 0,
         "y": 53
       },
-      "id": 80,
-      "options": {
-        "legend": {
-          "calcs": [
-            "mean",
-            "max",
-            "min"
-          ],
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "sortBy": "Mean",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "12.2.0",
-      "targets": [
-        {
-          "alias": "Receive",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "InfluxDB-Flux"
-          },
-          "groupBy": [
-            {
-              "params": [
-                "$__interval"
-              ],
-              "type": "time"
-            },
-            {
-              "params": [
-                "none"
-              ],
-              "type": "fill"
-            }
-          ],
-          "measurement": "interface_rx",
-          "orderByTime": "ASC",
-          "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iptables_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}_rate\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"mangle-iptmon_tx\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^tx_${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  //|> fill(value: 0.0)\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
-          "refId": "A",
-          "resultFormat": "time_series",
-          "select": [
-            [
-              {
-                "params": [
-                  "value"
-                ],
-                "type": "field"
-              },
-              {
-                "params": [],
-                "type": "mean"
-              },
-              {
-                "params": [
-                  "10s"
-                ],
-                "type": "non_negative_derivative"
-              }
-            ]
-          ],
-          "tags": [
-            {
-              "key": "host",
-              "operator": "=~",
-              "value": "/^$hostname$/"
-            },
-            {
-              "condition": "AND",
-              "key": "type",
-              "operator": "=",
-              "value": "if_octets"
-            },
-            {
-              "condition": "AND",
-              "key": "instance",
-              "operator": "=~",
-              "value": "/^$interface$/"
-            }
-          ]
-        }
-      ],
-      "title": "TX client Traffic on $hostname",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "InfluxDB-Flux"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": false,
-            "footer": {
-              "reducers": []
-            },
-            "inspect": false
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "decbytes"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "_value"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Bytes"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "type_instance"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Client"
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 5,
-        "x": 17,
-        "y": 53
-      },
-      "id": 283,
-      "options": {
-        "cellHeight": "sm",
-        "frameIndex": 0,
-        "showHeader": true,
-        "sortBy": [
-          {
-            "desc": true,
-            "displayName": "Bytes"
-          }
-        ]
-      },
-      "pluginVersion": "12.2.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "influxdb",
-            "uid": "InfluxDB-Flux"
-          },
-          "groupBy": [
-            {
-              "params": [
-                "$__interval"
-              ],
-              "type": "time"
-            },
-            {
-              "params": [
-                "null"
-              ],
-              "type": "fill"
-            }
-          ],
-          "orderByTime": "ASC",
-          "policy": "default",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iptables_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"increase\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"mangle-iptmon_tx\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^tx_${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
-          "rawQuery": true,
-          "refId": "A",
-          "resultFormat": "time_series",
-          "select": [
-            [
-              {
-                "params": [
-                  "value"
-                ],
-                "type": "field"
-              },
-              {
-                "params": [],
-                "type": "mean"
-              }
-            ]
-          ],
-          "tags": []
-        }
-      ],
-      "title": "TX Total on $hostname",
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "indexByName": {
-              "_value": 1,
-              "type_instance": 0
-            },
-            "renameByName": {}
-          }
-        }
-      ],
-      "type": "table"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "InfluxDB-Flux"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "smooth",
-            "lineStyle": {
-              "fill": "solid"
-            },
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": 3600000,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "displayName": "${__field.labels.type_instance}",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "bps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 17,
-        "x": 0,
-        "y": 65
-      },
-      "id": 93,
-      "options": {
-        "legend": {
-          "calcs": [
-            "mean",
-            "max",
-            "min"
-          ],
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "sortBy": "Mean",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "12.2.0",
-      "targets": [
-        {
-          "alias": "Transmit",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "InfluxDB-Flux"
-          },
-          "groupBy": [
-            {
-              "params": [
-                "$__interval"
-              ],
-              "type": "time"
-            },
-            {
-              "params": [
-                "none"
-              ],
-              "type": "fill"
-            }
-          ],
-          "measurement": "interface_tx",
-          "orderByTime": "ASC",
-          "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iptables_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}_rate\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"mangle-iptmon_rx\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^rx_${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
-          "refId": "B",
-          "resultFormat": "time_series",
-          "select": [
-            [
-              {
-                "params": [
-                  "value"
-                ],
-                "type": "field"
-              },
-              {
-                "params": [],
-                "type": "mean"
-              },
-              {
-                "params": [
-                  "10s"
-                ],
-                "type": "non_negative_derivative"
-              }
-            ]
-          ],
-          "tags": [
-            {
-              "key": "host",
-              "operator": "=~",
-              "value": "/^$hostname$/"
-            },
-            {
-              "condition": "AND",
-              "key": "type",
-              "operator": "=",
-              "value": "if_octets"
-            },
-            {
-              "condition": "AND",
-              "key": "instance",
-              "operator": "=~",
-              "value": "/^$interface$/"
-            }
-          ]
-        }
-      ],
-      "title": "RX client Traffic on $hostname",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "InfluxDB-Flux"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": false,
-            "footer": {
-              "reducers": []
-            },
-            "inspect": false
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "decbytes"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "_value"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Bytes"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "type_instance"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Client"
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 5,
-        "x": 17,
-        "y": 65
-      },
-      "id": 119,
-      "options": {
-        "cellHeight": "sm",
-        "frameIndex": 0,
-        "showHeader": true,
-        "sortBy": [
-          {
-            "desc": true,
-            "displayName": "Bytes"
-          }
-        ]
-      },
-      "pluginVersion": "12.2.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "influxdb",
-            "uid": "InfluxDB-Flux"
-          },
-          "groupBy": [
-            {
-              "params": [
-                "$__interval"
-              ],
-              "type": "time"
-            },
-            {
-              "params": [
-                "null"
-              ],
-              "type": "fill"
-            }
-          ],
-          "orderByTime": "ASC",
-          "policy": "default",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iptables_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"increase\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"mangle-iptmon_rx\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^rx_${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
-          "rawQuery": true,
-          "refId": "A",
-          "resultFormat": "time_series",
-          "select": [
-            [
-              {
-                "params": [
-                  "value"
-                ],
-                "type": "field"
-              },
-              {
-                "params": [],
-                "type": "mean"
-              }
-            ]
-          ],
-          "tags": []
-        }
-      ],
-      "title": "RX Total on $hostname",
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "indexByName": {
-              "_value": 1,
-              "type_instance": 0
-            },
-            "renameByName": {}
-          }
-        }
-      ],
-      "type": "table"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "InfluxDB-Flux"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "smooth",
-            "lineStyle": {
-              "fill": "solid"
-            },
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "displayName": "${__field.labels.type_instance}",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "bps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 17,
-        "x": 0,
-        "y": 77
-      },
-      "id": 282,
-      "options": {
-        "legend": {
-          "calcs": [
-            "mean",
-            "max",
-            "min"
-          ],
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "sortBy": "Mean",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "12.2.0",
-      "targets": [
-        {
-          "alias": "Receive",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "InfluxDB-Flux"
-          },
-          "groupBy": [
-            {
-              "params": [
-                "$__interval"
-              ],
-              "type": "time"
-            },
-            {
-              "params": [
-                "none"
-              ],
-              "type": "fill"
-            }
-          ],
-          "measurement": "interface_rx",
-          "orderByTime": "ASC",
-          "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iptables_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}_rate\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"mangle-nlbwmon_tx\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^tx_${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  //|> fill(value: 0.0)\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
-          "refId": "A",
-          "resultFormat": "time_series",
-          "select": [
-            [
-              {
-                "params": [
-                  "value"
-                ],
-                "type": "field"
-              },
-              {
-                "params": [],
-                "type": "mean"
-              },
-              {
-                "params": [
-                  "10s"
-                ],
-                "type": "non_negative_derivative"
-              }
-            ]
-          ],
-          "tags": [
-            {
-              "key": "host",
-              "operator": "=~",
-              "value": "/^$hostname$/"
-            },
-            {
-              "condition": "AND",
-              "key": "type",
-              "operator": "=",
-              "value": "if_octets"
-            },
-            {
-              "condition": "AND",
-              "key": "instance",
-              "operator": "=~",
-              "value": "/^$interface$/"
-            }
-          ]
-        }
-      ],
-      "title": "TX client Traffic on $hostname (Nlbwmon - old)",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "InfluxDB-Flux"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": false,
-            "footer": {
-              "reducers": []
-            },
-            "inspect": false
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "decbytes"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "_value"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Bytes"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "type_instance"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Client"
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 5,
-        "x": 17,
-        "y": 77
-      },
-      "id": 106,
-      "options": {
-        "cellHeight": "sm",
-        "frameIndex": 0,
-        "showHeader": true,
-        "sortBy": [
-          {
-            "desc": true,
-            "displayName": "Bytes"
-          }
-        ]
-      },
-      "pluginVersion": "12.2.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "influxdb",
-            "uid": "InfluxDB-Flux"
-          },
-          "groupBy": [
-            {
-              "params": [
-                "$__interval"
-              ],
-              "type": "time"
-            },
-            {
-              "params": [
-                "null"
-              ],
-              "type": "fill"
-            }
-          ],
-          "orderByTime": "ASC",
-          "policy": "default",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iptables_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"increase\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"mangle-nlbwmon_tx\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^tx_${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
-          "rawQuery": true,
-          "refId": "A",
-          "resultFormat": "time_series",
-          "select": [
-            [
-              {
-                "params": [
-                  "value"
-                ],
-                "type": "field"
-              },
-              {
-                "params": [],
-                "type": "mean"
-              }
-            ]
-          ],
-          "tags": []
-        }
-      ],
-      "title": "TX Total on $hostname (Nlbwmon - old)",
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "indexByName": {
-              "_value": 1,
-              "type_instance": 0
-            },
-            "renameByName": {}
-          }
-        }
-      ],
-      "type": "table"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "InfluxDB-Flux"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "smooth",
-            "lineStyle": {
-              "fill": "solid"
-            },
-            "lineWidth": 1,
-            "pointSize": 3,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": 3600000,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "displayName": "${__field.labels.type_instance}",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "bps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 17,
-        "x": 0,
-        "y": 89
-      },
       "id": 395,
       "options": {
         "legend": {
@@ -2194,7 +1276,7 @@
           "measurement": "interface_rx",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"nlbwmon_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}_rate\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"downlink\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  //|> fill(value: 0.0)\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"nlbwmon_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}_rate\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] == \"downlink\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"ipt_bytes\"\n  )\n  //|> fill(value: 0.0)\n|> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"type_instance\"])\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))",
           "refId": "A",
           "resultFormat": "time_series",
           "select": [
@@ -2239,7 +1321,8 @@
         }
       ],
       "title": "Downlink client Traffic on $hostname (Nlbwmon)",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -2321,7 +1404,7 @@
         "h": 12,
         "w": 5,
         "x": 17,
-        "y": 89
+        "y": 53
       },
       "id": 396,
       "options": {
@@ -2358,7 +1441,7 @@
           ],
           "orderByTime": "ASC",
           "policy": "default",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"nlbwmon_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"increase\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"downlink\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"nlbwmon_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"increase\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] == \"downlink\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"ipt_bytes\"\n  )\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
           "rawQuery": true,
           "refId": "A",
           "resultFormat": "time_series",
@@ -2465,313 +1548,7 @@
         "h": 12,
         "w": 17,
         "x": 0,
-        "y": 101
-      },
-      "id": 295,
-      "options": {
-        "legend": {
-          "calcs": [
-            "mean",
-            "max",
-            "min"
-          ],
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "sortBy": "Mean",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "12.2.0",
-      "targets": [
-        {
-          "alias": "Receive",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "InfluxDB-Flux"
-          },
-          "groupBy": [
-            {
-              "params": [
-                "$__interval"
-              ],
-              "type": "time"
-            },
-            {
-              "params": [
-                "none"
-              ],
-              "type": "fill"
-            }
-          ],
-          "measurement": "interface_rx",
-          "orderByTime": "ASC",
-          "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iptables_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}_rate\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"mangle-nlbwmon_rx\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^rx_${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  //|> fill(value: 0.0)\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
-          "refId": "A",
-          "resultFormat": "time_series",
-          "select": [
-            [
-              {
-                "params": [
-                  "value"
-                ],
-                "type": "field"
-              },
-              {
-                "params": [],
-                "type": "mean"
-              },
-              {
-                "params": [
-                  "10s"
-                ],
-                "type": "non_negative_derivative"
-              }
-            ]
-          ],
-          "tags": [
-            {
-              "key": "host",
-              "operator": "=~",
-              "value": "/^$hostname$/"
-            },
-            {
-              "condition": "AND",
-              "key": "type",
-              "operator": "=",
-              "value": "if_octets"
-            },
-            {
-              "condition": "AND",
-              "key": "instance",
-              "operator": "=~",
-              "value": "/^$interface$/"
-            }
-          ]
-        }
-      ],
-      "title": "RX client Traffic on $hostname (Nlbwmon - old)",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "InfluxDB-Flux"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": false,
-            "footer": {
-              "reducers": []
-            },
-            "inspect": false
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "decbytes"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "_value"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Bytes"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "type_instance"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Client"
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 5,
-        "x": 17,
-        "y": 101
-      },
-      "id": 296,
-      "options": {
-        "cellHeight": "sm",
-        "frameIndex": 0,
-        "showHeader": true,
-        "sortBy": [
-          {
-            "desc": true,
-            "displayName": "Bytes"
-          }
-        ]
-      },
-      "pluginVersion": "12.2.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "influxdb",
-            "uid": "InfluxDB-Flux"
-          },
-          "groupBy": [
-            {
-              "params": [
-                "$__interval"
-              ],
-              "type": "time"
-            },
-            {
-              "params": [
-                "null"
-              ],
-              "type": "fill"
-            }
-          ],
-          "orderByTime": "ASC",
-          "policy": "default",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iptables_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"increase\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"mangle-nlbwmon_rx\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^rx_${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
-          "rawQuery": true,
-          "refId": "A",
-          "resultFormat": "time_series",
-          "select": [
-            [
-              {
-                "params": [
-                  "value"
-                ],
-                "type": "field"
-              },
-              {
-                "params": [],
-                "type": "mean"
-              }
-            ]
-          ],
-          "tags": []
-        }
-      ],
-      "title": "RX Total on $hostname (Nlbwmon - old)",
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "indexByName": {
-              "_value": 1,
-              "type_instance": 0
-            },
-            "renameByName": {}
-          }
-        }
-      ],
-      "type": "table"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "InfluxDB-Flux"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "smooth",
-            "lineStyle": {
-              "fill": "solid"
-            },
-            "lineWidth": 1,
-            "pointSize": 3,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": 3600000,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "displayName": "${__field.labels.type_instance}",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "bps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 17,
-        "x": 0,
-        "y": 113
+        "y": 65
       },
       "id": 397,
       "options": {
@@ -2818,7 +1595,7 @@
           "measurement": "interface_rx",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"nlbwmon_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}_rate\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"uplink\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  //|> fill(value: 0.0)\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"nlbwmon_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}_rate\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] == \"uplink\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"ipt_bytes\"\n  )\n  //|> fill(value: 0.0)\n|> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"type_instance\"])\n  |> map(fn: (r) => ({r with _value: r._value * 8.0}))",
           "refId": "A",
           "resultFormat": "time_series",
           "select": [
@@ -2863,7 +1640,8 @@
         }
       ],
       "title": "Uplink client Traffic on $hostname (Nlbwmon)",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -2933,7 +1711,7 @@
         "h": 12,
         "w": 5,
         "x": 17,
-        "y": 113
+        "y": 65
       },
       "id": 398,
       "options": {
@@ -2970,7 +1748,7 @@
           ],
           "orderByTime": "ASC",
           "policy": "default",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"nlbwmon_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"increase\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] == \"uplink\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"ipt_bytes\")\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"nlbwmon_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"increase\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] == \"uplink\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"ipt_bytes\"\n  )\n  |> sum()\n  |> keep(columns: [\"type_instance\",\"_value\"])  \n  |> group()",
           "rawQuery": true,
           "refId": "A",
           "resultFormat": "time_series",
@@ -3077,7 +1855,7 @@
         "h": 8,
         "w": 11,
         "x": 0,
-        "y": 125
+        "y": 77
       },
       "id": 270,
       "options": {
@@ -3100,7 +1878,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iwinfo_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"bitrate\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n  |> yield(name: \"mean\")",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"iwinfo_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"bitrate\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\"])\n  |> yield(name: \"mean\")",
           "refId": "A"
         }
       ],
@@ -3177,7 +1955,7 @@
         "h": 8,
         "w": 11,
         "x": 11,
-        "y": 125
+        "y": 77
       },
       "id": 167,
       "options": {
@@ -3204,7 +1982,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"iwinfo_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"stations\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n  |> yield(name: \"mean\")",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"iwinfo_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"stations\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\"])\n  |> yield(name: \"mean\")",
           "refId": "A"
         }
       ],
@@ -3281,7 +2059,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 133
+        "y": 85
       },
       "id": 362,
       "options": {
@@ -3330,7 +2108,7 @@
           "measurement": "interface_rx",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_bitrate_tx_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"bitrate\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_bitrate_tx_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"bitrate\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A",
           "resultFormat": "time_series",
           "select": [
@@ -3375,7 +2153,8 @@
         }
       ],
       "title": "TX Wifi Client Data Rate on $hostname on $wifi_if",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -3447,7 +2226,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 143
+        "y": 95
       },
       "id": 377,
       "options": {
@@ -3496,7 +2275,7 @@
           "measurement": "interface_rx",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_bitrate_rx_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"bitrate\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_bitrate_rx_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"bitrate\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A",
           "resultFormat": "time_series",
           "select": [
@@ -3541,7 +2320,8 @@
         }
       ],
       "title": "RX Wifi Client Data Rate on $hostname on $wifi_if",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -3613,7 +2393,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 153
+        "y": 105
       },
       "id": 394,
       "options": {
@@ -3662,7 +2442,7 @@
           "measurement": "interface_rx",
           "orderByTime": "ASC",
           "policy": "$rp",
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_radio_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/) \n  |> filter(fn: (r) => r[\"type\"] == \"signal_power\")\n  |> filter(fn: (r) => r[\"type_instance\"] =~ /^${client:regex}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"signal_power\"\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A",
           "resultFormat": "time_series",
           "select": [
@@ -3707,7 +2487,8 @@
         }
       ],
       "title": "RX Wifi Signal Power on $hostname on $wifi_if",
-      "type": "timeseries"
+      "type": "timeseries",
+      "maxDataPoints": 400
     },
     {
       "datasource": {
@@ -3777,7 +2558,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 163
+        "y": 115
       },
       "id": 317,
       "options": {
@@ -3806,7 +2587,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"wifi_radio_value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> filter(fn: (r) => r[\"instance\"] =~ /^${wifi_if:regex}$/)\n  |> filter(fn: (r) => r[\"type\"] == \"percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type\"] == \"percent\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
           "refId": "A"
         }
       ],
@@ -3882,7 +2663,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 172
+        "y": 124
       },
       "id": 196,
       "options": {
@@ -3909,7 +2690,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"conntrack_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> filter(fn: (r) => r[\"type\"] == \"conntrack\")\n  |> filter(fn: (r) => r[\"type_instance\"] != \"max\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"conntrack_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"type\"] == \"conntrack\"\n      and r[\"type_instance\"] != \"max\"\n      and r[\"aggregate\"] == \"${agg}\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"host\"])",
           "refId": "A"
         }
       ],
@@ -3984,7 +2765,7 @@
         "h": 8,
         "w": 9,
         "x": 6,
-        "y": 172
+        "y": 124
       },
       "id": 225,
       "options": {
@@ -4011,7 +2792,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"dns_value\")\n  |> filter(fn: (r) => r[\"type\"] == \"dns_qtype\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}_rate\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"dns_value\"\n      and r[\"type\"] == \"dns_qtype\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}_rate\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"type_instance\"])",
           "refId": "A"
         }
       ],
@@ -4085,7 +2866,7 @@
         "h": 8,
         "w": 7,
         "x": 15,
-        "y": 172
+        "y": 124
       },
       "id": 306,
       "options": {
@@ -4112,7 +2893,7 @@
             "type": "influxdb",
             "uid": "InfluxDB-Flux"
           },
-          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"dhcpleases_value\")\n  |> filter(fn: (r) => r[\"_field\"] == \"value\")\n  |> filter(fn: (r) => r[\"aggregate\"] == \"${agg}\")\n  |> filter(fn: (r) => r[\"bucket\"] == \"collectd\")\n  |> filter(fn: (r) => r[\"host\"] == \"${hostname}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: true)\n",
+          "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"dhcpleases_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"aggregate\"] == \"${agg}\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"type\"])",
           "refId": "A"
         }
       ],
@@ -4165,7 +2946,8 @@
         },
         "refresh": 2,
         "regex": "",
-        "type": "query"
+        "type": "query",
+        "allValue": ".*"
       },
       {
         "current": {
@@ -4187,7 +2969,8 @@
         },
         "refresh": 2,
         "regex": "",
-        "type": "query"
+        "type": "query",
+        "allValue": ".*"
       },
       {
         "current": {
@@ -4209,7 +2992,8 @@
         },
         "refresh": 2,
         "regex": "",
-        "type": "query"
+        "type": "query",
+        "allValue": ".*"
       },
       {
         "current": {
@@ -4259,7 +3043,8 @@
         "refresh": 2,
         "regex": "",
         "sort": 3,
-        "type": "query"
+        "type": "query",
+        "allValue": ".*"
       },
       {
         "current": {

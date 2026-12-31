@@ -33,11 +33,15 @@ all_data =
         |> range(start: startTime, stop: stopTime)
         |> filter(fn: (r) => r._field == "value")
 
+// Gauges only (cumulative counters are stored as increase + *_rate, not raw cumulative mean/max/min)
+gauge_data =
+    all_data
+        |> filter(fn: (r) => not isCounter(r: r))
+
 previous_counters =
     from(bucket: fromBucket)
         |> range(start: previousStartTime, stop: startTime)
-        |> filter(fn: (r) => r._field == "value")
-        |> filter(fn: isCounter)
+        |> filter(fn: (r) => r._field == "value" and isCounter(r: r))
         |> last()
 
 current_counters =
@@ -71,19 +75,19 @@ counter_rates =
     else
         raw_rates
 
-all_data
+gauge_data
     |> aggregateWindow(every: task.every, fn: mean, createEmpty: false)
     |> set(key: "aggregate", value: "mean")
     |> set(key: "rollup_interval", value: string(v: task.every))
     |> to(bucket: toBucket)
 
-all_data
+gauge_data
     |> aggregateWindow(every: task.every, fn: max, createEmpty: false)
     |> set(key: "aggregate", value: "max")
     |> set(key: "rollup_interval", value: string(v: task.every))
     |> to(bucket: toBucket)
 
-all_data
+gauge_data
     |> aggregateWindow(every: task.every, fn: min, createEmpty: false)
     |> set(key: "aggregate", value: "min")
     |> set(key: "rollup_interval", value: string(v: task.every))
