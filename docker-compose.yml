@@ -20,8 +20,12 @@ services:
       - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUXDB_BUCKET:-default}
       - DOCKER_INFLUXDB_INIT_RETENTION=${INFLUXDB_RETENTION:-1w}
       - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_ADMIN_TOKEN:-changeme-super-secret-admin-token}
-    post_start:
-      - command: /bin/bash /docker-entrypoint-initdb.d/init-template.sh
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
 
   telegraf:
     image: telegraf
@@ -38,7 +42,8 @@ services:
       - DOCKER_INFLUXDB_INIT_ORG=${INFLUXDB_ORG:-collectd}
       - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_ADMIN_TOKEN:-changeme-super-secret-admin-token}
     depends_on:
-      - influxdb
+      influxdb:
+        condition: service_healthy
 
   grafana:
     image: grafana/grafana:latest
@@ -62,7 +67,8 @@ services:
       - INFLUXDB_BUCKET=${INFLUXDB_BUCKET:-default}
       - INFLUXDB_ADMIN_TOKEN=${INFLUXDB_ADMIN_TOKEN:-changeme-super-secret-admin-token}
     depends_on:
-      - influxdb
+      influxdb:
+        condition: service_healthy
 
 networks:
   influxdb-telegraf-net:
