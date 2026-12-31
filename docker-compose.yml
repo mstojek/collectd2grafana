@@ -1,7 +1,6 @@
 services:
   influxdb:
     image: influxdb:2
-    container_name: influxdb
     restart: unless-stopped
     ports:
       - "${INFLUXDB_PORT:-8087}:8086"
@@ -29,7 +28,6 @@ services:
 
   telegraf:
     image: telegraf
-    container_name: telegraf
     restart: unless-stopped
     ports:
       - "${COLLECTD_PORT:-25827}:25826/udp"
@@ -47,7 +45,6 @@ services:
 
   grafana:
     image: grafana/grafana:latest
-    container_name: grafana
     restart: unless-stopped
     ports:
       - "${GRAFANA_PORT:-3001}:3000"

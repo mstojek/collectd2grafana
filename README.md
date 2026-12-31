@@ -270,6 +270,22 @@ pip install -r scripts/list_and_delete_anomalies/requirements.txt
 python3 scripts/list_and_delete_anomalies/list_anomalies.py --link-speed-mbps 100 --dry-run
 ```
 
+## Running Multiple Instances on the Same Host
+
+You can run two or more completely isolated instances of this stack on the same machine (for example `prod` and `test`), each in its own directory:
+
+1. Clone the repository into a separate directory (e.g. `/opt/collectd2grafana-test`).
+2. Copy `.env.example` to `.env` and assign **unique host ports** and a **unique `COMPOSE_PROJECT_NAME`**:
+   ```env
+   COMPOSE_PROJECT_NAME=collectd-test
+   INFLUXDB_PORT=8088
+   GRAFANA_PORT=3002
+   COLLECTD_PORT=25828
+   ```
+3. Start the second stack with `docker compose up -d`.
+
+Docker Compose isolates each instance's containers, internal network, and `grafana-data` volume automatically, and `./scripts/backup_influxdb.sh` / `./scripts/restore_influxdb.sh` always target the `influxdb` container belonging to the directory from which you run them.
+
 ## Deploying on Another Computer
 
 1. Install Docker and Docker Compose on the new host.

@@ -10,7 +10,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 ENV_FILE="${REPO_ROOT}/.env"
 BACKUP_ROOT="${REPO_ROOT}/backup"
 
-CONTAINER_NAME="${INFLUXDB_CONTAINER:-influxdb}"
+CONTAINER_NAME="${INFLUXDB_CONTAINER:-}"
 BACKUP_SOURCE=""
 DELETE_EXISTING_BUCKETS=false
 FULL_RESTORE=false
@@ -43,7 +43,8 @@ Options:
       --full                      Perform a FULL restore (`influx restore --full`),
                                   overwriting ALL metadata, users, tokens, tasks and data
       --org NAME                  Override destination organization (default: INFLUXDB_ORG from .env)
-      --container NAME            InfluxDB Docker container name (default: influxdb)
+      --container NAME            Override InfluxDB Docker container name/ID
+                                  (default: auto-detected from this directory's docker compose stack)
   -y, --yes                       Skip interactive confirmation prompts (use with caution!)
   -h, --help                      Show this help message
 
@@ -155,10 +156,22 @@ else
   exit 1
 fi
 
+if [[ -z "${CONTAINER_NAME}" ]]; then
+  CONTAINER_NAME="$("${DOCKER[@]}" compose --project-directory "${REPO_ROOT}" ps -q influxdb 2>/dev/null | head -n 1 || true)"
+  if [[ -z "${CONTAINER_NAME}" ]]; then
+    echo "ERROR: No running 'influxdb' container found for stack in '${REPO_ROOT}'." >&2
+    echo "       Start the stack with 'docker compose up -d' or pass --container NAME." >&2
+    exit 1
+  fi
+fi
+
 if ! "${DOCKER[@]}" inspect --format '{{.State.Running}}' "${CONTAINER_NAME}" 2>/dev/null | grep -q '^true$'; then
   echo "ERROR: Docker container '${CONTAINER_NAME}' is not running." >&2
   exit 1
 fi
+
+CONTAINER_LABEL="$("${DOCKER[@]}" inspect --format '{{.Name}}' "${CONTAINER_NAME}" 2>/dev/null | sed 's|^/||' || echo "${CONTAINER_NAME}")"
+echo "Target container: ${CONTAINER_LABEL}"
 
 mkdir -p "${BACKUP_ROOT}"
 BACKUP_ROOT_REAL="$(realpath "${BACKUP_ROOT}")"
@@ -236,7 +249,7 @@ if [[ "${FULL_RESTORE}" == true ]]; then
   echo "WARNING: FULL INFLUXDB RESTORE (--full)"
   echo "========================================================================"
   echo "This will COMPLETELY OVERWRITE all existing InfluxDB metadata, users,"
-  echo "tokens, organizations, tasks, and bucket data inside container '${CONTAINER_NAME}'!"
+  echo "tokens, organizations, tasks, and bucket data inside container '${CONTAINER_LABEL}'!"
   echo ""
   if [[ "${ASSUME_YES}" == false ]]; then
     read -r -p "Type 'RESTORE' to confirm full overwrite (anything else cancels): " confirm
