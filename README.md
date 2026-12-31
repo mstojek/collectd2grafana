@@ -127,7 +127,7 @@ docker compose logs influxdb
 
 | Service | Default URL | Notes |
 | --- | --- | --- |
-| **Grafana** | `http://localhost:3001` | Login with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`; dashboards are under **Dashboards → Openwrt** |
+| **Grafana** | `http://localhost:3001` | Login with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`; dashboards are under **Dashboards → Collectd2Grafana** |
 | **InfluxDB 2** | `http://localhost:8087` | Login with `INFLUXDB_USERNAME` / `INFLUXDB_PASSWORD` |
 | **Telegraf (collectd)** | `udp://<docker-host-ip>:25827` | Target address for all `collectd` clients |
 
