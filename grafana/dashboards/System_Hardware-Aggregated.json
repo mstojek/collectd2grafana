@@ -427,7 +427,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -520,7 +522,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -613,7 +617,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -706,7 +712,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -871,7 +879,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -972,7 +982,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -1065,7 +1077,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -1210,7 +1224,13 @@
           ],
           "show": false
         },
-        "showHeader": true
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Temp"
+          }
+        ]
       },
       "targets": [
         {
@@ -1298,7 +1318,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -1587,7 +1609,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -1680,7 +1704,9 @@
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -1783,7 +1809,9 @@
               ],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Mean",
+              "sortDesc": true
             },
             "tooltip": {
               "mode": "multi",
@@ -1884,7 +1912,9 @@
               ],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Mean",
+              "sortDesc": true
             },
             "tooltip": {
               "mode": "multi",
@@ -1977,7 +2007,9 @@
               ],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Mean",
+              "sortDesc": true
             },
             "tooltip": {
               "mode": "multi",
@@ -2021,28 +2053,6 @@
   ],
   "templating": {
     "list": [
-      {
-        "current": {},
-        "datasource": {
-          "type": "influxdb",
-          "uid": "InfluxDB-Flux"
-        },
-        "definition": "// Filter: selects \"collectd/*\" buckets except \"autogen\" (a) and \"forever\" (f)\nbucketfilter = /collectd\\/[^af].*/\n\nbuckets()\n  |> filter(fn: (r) => r.name =~ bucketfilter)\n  |> map(fn: (r) => ({r with\n      retentionPeriod: if r.retentionPeriod == 0 then 999999999999999999 else r.retentionPeriod,\n      DashboardDurationinNS: (${__to} - ${__from}) * 1000000\n    })\n  )\n  |> filter(fn: (r) =>\n    r.DashboardDurationinNS <= r.retentionPeriod and\n    r.retentionPeriod >= uint(v: now()) - uint(v: ${__from} * 1000000)\n  )\n  |> sort(columns: [\"retentionPeriod\"], desc: false)\n  |> limit(n: 1)\n  |> keep(columns: [\"name\"])",
-        "hide": 0,
-        "includeAll": false,
-        "label": "Retention Policy",
-        "multi": false,
-        "name": "dynamicbucket",
-        "options": [],
-        "query": {
-          "query": "// Filter: selects \"collectd/*\" buckets except \"autogen\" (a) and \"forever\" (f)\nbucketfilter = /collectd\\/[^af].*/\n\nbuckets()\n  |> filter(fn: (r) => r.name =~ bucketfilter)\n  |> map(fn: (r) => ({r with\n      retentionPeriod: if r.retentionPeriod == 0 then 999999999999999999 else r.retentionPeriod,\n      DashboardDurationinNS: (${__to} - ${__from}) * 1000000\n    })\n  )\n  |> filter(fn: (r) =>\n    r.DashboardDurationinNS <= r.retentionPeriod and\n    r.retentionPeriod >= uint(v: now()) - uint(v: ${__from} * 1000000)\n  )\n  |> sort(columns: [\"retentionPeriod\"], desc: false)\n  |> limit(n: 1)\n  |> keep(columns: [\"name\"])"
-        },
-        "refresh": 2,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      },
       {
         "current": {},
         "datasource": {
@@ -2188,6 +2198,31 @@
         "query": "max, mean, min",
         "skipUrlSync": false,
         "type": "custom"
+      },
+      {
+        "current": {
+          "text": "day",
+          "value": "collectd/day"
+        },
+        "datasource": {
+          "type": "influxdb",
+          "uid": "InfluxDB-Flux"
+        },
+        "definition": "// Filter: selects \"collectd/*\" buckets except \"autogen\" (a) and \"forever\" (f)\nbucketfilter = /collectd\\/[^af].*/\n\nbuckets()\n  |> filter(fn: (r) => r.name =~ bucketfilter)\n  |> map(fn: (r) => ({r with\n      retentionPeriod: if r.retentionPeriod == 0 then 999999999999999999 else r.retentionPeriod,\n      DashboardDurationinNS: (${__to} - ${__from}) * 1000000\n    })\n  )\n  |> filter(fn: (r) =>\n    r.DashboardDurationinNS <= r.retentionPeriod and\n    r.retentionPeriod >= uint(v: now()) - uint(v: ${__from} * 1000000)\n  )\n  |> sort(columns: [\"retentionPeriod\"], desc: false)\n  |> limit(n: 1)\n  |> keep(columns: [\"name\"])",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Retention Policy",
+        "multi": false,
+        "name": "dynamicbucket",
+        "options": [],
+        "query": {
+          "query": "// Filter: selects \"collectd/*\" buckets except \"autogen\" (a) and \"forever\" (f)\nbucketfilter = /collectd\\/[^af].*/\n\nbuckets()\n  |> filter(fn: (r) => r.name =~ bucketfilter)\n  |> map(fn: (r) => ({r with\n      retentionPeriod: if r.retentionPeriod == 0 then 999999999999999999 else r.retentionPeriod,\n      DashboardDurationinNS: (${__to} - ${__from}) * 1000000\n    })\n  )\n  |> filter(fn: (r) =>\n    r.DashboardDurationinNS <= r.retentionPeriod and\n    r.retentionPeriod >= uint(v: now()) - uint(v: ${__from} * 1000000)\n  )\n  |> sort(columns: [\"retentionPeriod\"], desc: false)\n  |> limit(n: 1)\n  |> keep(columns: [\"name\"])"
+        },
+        "refresh": 2,
+        "regex": "(?<value>(collectd\\/(?<text>.*)))",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
       }
     ]
   },
