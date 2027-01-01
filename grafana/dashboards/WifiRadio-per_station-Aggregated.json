@@ -135,7 +135,7 @@
           "resultFormat": "time_series"
         }
       ],
-      "title": "TX Wifi Data Rate for $client",
+      "title": "Downlink (TX) Wi-Fi Data Rate for $client",
       "type": "timeseries",
       "maxDataPoints": 400
     },
@@ -246,7 +246,7 @@
           "resultFormat": "time_series"
         }
       ],
-      "title": "RX Wifi Data Rate for $client ",
+      "title": "Uplink (RX) Wi-Fi Data Rate for $client",
       "type": "timeseries",
       "maxDataPoints": 400
     },
@@ -357,7 +357,7 @@
           "resultFormat": "time_series"
         }
       ],
-      "title": "RX Wifi Signal Power for $client",
+      "title": "Wi-Fi Signal Power (RSSI) for $client",
       "type": "timeseries",
       "maxDataPoints": 400
     }
@@ -497,7 +497,7 @@
   },
   "timepicker": {},
   "timezone": "",
-  "title": "3. Wifi Radio - per station - Aggregated",
+  "title": "4. Wifi Radio - per station - Aggregated",
   "uid": "WifiRadioPerStationAggregated",
   "version": 22
 }

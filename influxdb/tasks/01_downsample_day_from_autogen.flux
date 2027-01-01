@@ -20,9 +20,11 @@ previousStartTime = date.sub(d: previousWindow, from: startTime)
 
 isCounter = (r) =>
     r["type"] == "if_octets" or r["type"] == "ipt_bytes" or r["type"] == "if_packets"
-        or r["type"] == "ipt_packets" or r["type"] == "disk_octets" or r["type"] == "dns_octets"
-        or r["type"] == "dns_opcode" or r["type"] == "dns_qtype" or r["type"] == "dns_rcode"
-        or r["type"] == "if_collisions" or r["type"] == "if_rx_dropped" or r["type"] == "if_tx_dropped"
+        or r["type"] == "ipt_packets" or r["type"] == "disk_octets" or r["type"] == "disk_ops"
+        or r["type"] == "disk_merged" or r["type"] == "disk_time" or r["type"] == "disk_io_time"
+        or r["type"] == "dns_octets" or r["type"] == "dns_opcode" or r["type"] == "dns_qtype"
+        or r["type"] == "dns_rcode" or r["type"] == "if_collisions" or r["type"] == "if_dropped"
+        or r["type"] == "if_errors" or r["type"] == "if_rx_dropped" or r["type"] == "if_tx_dropped"
 
 isByteCounter = (r) =>
     r["type"] == "if_octets" or r["type"] == "ipt_bytes" or r["type"] == "disk_octets"

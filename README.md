@@ -15,7 +15,7 @@ InfluxDB 2
    │  6 scheduled Flux downsampling tasks
    │  autogen → day → week → month → year → tenyear → hundyear
    ▼
-Grafana (auto-provisioned Flux datasource + 6 ready-to-use dashboards)
+Grafana (auto-provisioned Flux datasource + 8 ready-to-use dashboards)
 ```
 
 ### Design highlights
@@ -45,7 +45,7 @@ Grafana (auto-provisioned Flux datasource + 6 ready-to-use dashboards)
 │   ├── provisioning/
 │   │   ├── datasources/default.yaml           # Flux datasource (reads env vars from .env)
 │   │   └── dashboards/dashboards.yaml         # File provider for grafana/dashboards/
-│   └── dashboards/                            # 6 pre-built JSON dashboards
+│   └── dashboards/                            # 8 pre-built JSON dashboards
 └── scripts/
     ├── backup_influxdb.sh                     # Easy InfluxDB 2 backup (raw or .tar.gz)
     ├── restore_influxdb.sh                    # Easy restore from any path/archive + bucket conflict handler
@@ -208,16 +208,20 @@ If firewall/iptables counters occasionally glitch above your physical link speed
 
 ## Grafana Dashboards
 
-All dashboards in `grafana/dashboards/` are auto-provisioned into Grafana (reloaded every 10 seconds):
+All dashboards in `grafana/dashboards/` are auto-provisioned into the **Collectd2Grafana** folder (reloaded every 10 seconds):
 
-| Dashboard File | Bucket(s) Used | Purpose |
-| --- | --- | --- |
-| `Main_Metrics-RealTime.json` | `collectd/autogen` | High-resolution real-time CPU, memory, load, interfaces, DNS, conntrack, ping, and per-host traffic |
-| `Main_metrics-Aggregated.json` | `collectd/day` … `collectd/hundyear` | Long-term historical metrics with automatic `$dynamicbucket` selection |
-| `WifiRadio-RealTime.json` | `collectd/autogen` | Real-time Wi-Fi radio signal, noise, bitrate, and client counts (`iwinfo`) |
-| `WifiRadio-Aggregated.json` | `collectd/day` … `collectd/hundyear` | Historical Wi-Fi radio metrics |
-| `WifiRadio-per_station-RealTime.json` | `collectd/autogen` | Real-time per-client Wi-Fi station diagnostics |
-| `WifiRadio-per_station-Aggregated.json` | `collectd/day` … `collectd/hundyear` | Historical per-client Wi-Fi station diagnostics |
+| # | Dashboard File | Bucket(s) Used | Purpose |
+| --- | --- | --- | --- |
+| 1 | `System_Hardware-Aggregated.json` | `collectd/day` … `collectd/hundyear` | Universal Linux / RPi / server metrics: Uptime, CPU, RAM, Load, Disk Space (`df`), Disk I/O, Temperatures, S.M.A.R.T., Network TX/RX, Ping + optional Packets/IOPS |
+| 2 | `Main_metrics-Aggregated.json` | `collectd/day` … `collectd/hundyear` | Router / gateway historical metrics: CPU, RAM, Load, Interfaces TX/RX, Client Traffic Downlink (TX) / Uplink (RX), Wi-Fi, Conntrack, DNS, DHCP + optional Packets & Drops |
+| 3 | `WifiRadio-Aggregated.json` | `collectd/day` … `collectd/hundyear` | Historical Wi-Fi radio traffic, bitrates, RSSI, utilization, collisions + optional Wi-Fi Packets & Drops |
+| 4 | `WifiRadio-per_station-Aggregated.json` | `collectd/day` … `collectd/hundyear` | Historical per-client Wi-Fi station diagnostics (Downlink/Uplink Data Rate & RSSI) |
+| 5 | `System_Hardware-RealTime.json` | `collectd/autogen` | High-resolution real-time OS & hardware metrics |
+| 6 | `Main_Metrics-RealTime.json` | `collectd/autogen` | High-resolution real-time router & network metrics |
+| 7 | `WifiRadio-RealTime.json` | `collectd/autogen` | High-resolution real-time Wi-Fi radio metrics |
+| 8 | `WifiRadio-per_station-RealTime.json` | `collectd/autogen` | High-resolution real-time per-client Wi-Fi diagnostics |
+
+> **Collapsed optional rows:** Packet-rate, error/drop, and disk IOPS panels are placed inside collapsed rows (`collapsed: true`) so they generate **zero** InfluxDB query load until you expand them.
 
 ### Adding or editing dashboards (no conversion script required!)
 

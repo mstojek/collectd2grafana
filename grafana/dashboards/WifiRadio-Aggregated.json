@@ -191,7 +191,7 @@
           ]
         }
       ],
-      "title": "Downlink (TX) client Traffic on $hostname on $wifi_if ",
+      "title": "Downlink (TX) client Traffic on $hostname on $wifi_if",
       "type": "timeseries",
       "maxDataPoints": 400
     },
@@ -335,7 +335,7 @@
           "tags": []
         }
       ],
-      "title": "Downlink (TX) Total on $hostname on $wifi_if ",
+      "title": "Downlink (TX) Total on $hostname on $wifi_if",
       "transformations": [
         {
           "id": "organize",
@@ -514,7 +514,7 @@
           ]
         }
       ],
-      "title": "Uplink (RX) client Traffic on $hostname on $wifi_if ",
+      "title": "Uplink (RX) client Traffic on $hostname on $wifi_if",
       "type": "timeseries",
       "maxDataPoints": 400
     },
@@ -658,7 +658,7 @@
           "tags": []
         }
       ],
-      "title": "Uplink (RX) Total on $hostname on $wifi_if ",
+      "title": "Uplink (RX) Total on $hostname on $wifi_if",
       "transformations": [
         {
           "id": "organize",
@@ -937,7 +937,7 @@
           ]
         }
       ],
-      "title": "TX Wifi Client Data Rate on $hostname on $wifi_if",
+      "title": "Downlink (TX) Wi-Fi Client Data Rate on $hostname on $wifi_if",
       "type": "timeseries",
       "maxDataPoints": 400
     },
@@ -1104,7 +1104,7 @@
           ]
         }
       ],
-      "title": "RX Wifi Client Data Rate on $hostname on $wifi_if",
+      "title": "Uplink (RX) Wi-Fi Client Data Rate on $hostname on $wifi_if",
       "type": "timeseries",
       "maxDataPoints": 400
     },
@@ -1271,7 +1271,7 @@
           ]
         }
       ],
-      "title": "RX Wifi Signal Power on $hostname on $wifi_if",
+      "title": "Wi-Fi Signal Power (RSSI) on $hostname on $wifi_if",
       "type": "timeseries",
       "maxDataPoints": 400
     },
@@ -1592,6 +1592,302 @@
       ],
       "title": "Wifi Radio Collisions on $hostname on $wifi_if",
       "type": "timeseries"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 115
+      },
+      "id": 500,
+      "panels": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "InfluxDB-Flux"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "spanNulls": 3600000,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "pps",
+              "displayName": "${__field.labels.type_instance}"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 0,
+            "y": 116
+          },
+          "id": 501,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "influxdb",
+                "uid": "InfluxDB-Flux"
+              },
+              "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_tx\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"if_packets\"\n      and r[\"aggregate\"] == \"${agg}_rate\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
+              "refId": "A"
+            }
+          ],
+          "title": "Downlink (TX) Wi-Fi Client Packets/s on $hostname on $wifi_if",
+          "type": "timeseries",
+          "maxDataPoints": 400
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "InfluxDB-Flux"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "spanNulls": 3600000,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "pps",
+              "displayName": "${__field.labels.type_instance}"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 116
+          },
+          "id": 502,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "influxdb",
+                "uid": "InfluxDB-Flux"
+              },
+              "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_rx\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and r[\"type\"] == \"if_packets\"\n      and r[\"aggregate\"] == \"${agg}_rate\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type_instance\"])",
+              "refId": "A"
+            }
+          ],
+          "title": "Uplink (RX) Wi-Fi Client Packets/s on $hostname on $wifi_if",
+          "type": "timeseries",
+          "maxDataPoints": 400
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "InfluxDB-Flux"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "spanNulls": 3600000,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "pps",
+              "displayName": "${__field.labels.type_instance} (${__field.labels.type})"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 126
+          },
+          "id": 503,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "influxdb",
+                "uid": "InfluxDB-Flux"
+              },
+              "query": "from(bucket: \"${dynamicbucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r[\"_measurement\"] == \"wifi_radio_value\"\n      and r[\"_field\"] == \"value\"\n      and r[\"bucket\"] == \"collectd\"\n      and r[\"host\"] == \"${hostname}\"\n      and r[\"instance\"] =~ /^${wifi_if:regex}$/\n      and r[\"type_instance\"] =~ /^${client:regex}$/\n      and (r[\"type\"] == \"if_rx_dropped\" or r[\"type\"] == \"if_tx_dropped\")\n      and r[\"aggregate\"] == \"${agg}_rate\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: ${agg}, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"instance\", \"type\", \"type_instance\"])",
+              "refId": "A"
+            }
+          ],
+          "title": "Wi-Fi Dropped Packets (RX / TX) on $hostname on $wifi_if",
+          "type": "timeseries",
+          "maxDataPoints": 400
+        }
+      ],
+      "title": "Wi-Fi Packets & Drops (Optional)",
+      "type": "row"
     }
   ],
   "preload": false,
@@ -1720,7 +2016,7 @@
   },
   "timepicker": {},
   "timezone": "",
-  "title": "2. Wifi Radio - Aggregated",
+  "title": "3. Wifi Radio - Aggregated",
   "uid": "WifiRadio-Aggregated",
   "version": 37
 }
